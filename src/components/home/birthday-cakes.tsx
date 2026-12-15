@@ -4,7 +4,7 @@ import Link from "next/link";
 import { RevealGroup, RevealItem, RevealPhoto } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 
-const points = ["Add a message on the cake", "Matching cupcakes", "From [£PRICE]"];
+const points = ["Add a message on the cake", "Matching cupcakes"];
 
 /**
  * Section 2 — Birthday Cakes (redesign).

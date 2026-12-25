@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AuthCard } from "@/modules/auth/components/auth-card";
@@ -8,6 +7,8 @@ import { SignInForm } from "@/modules/auth/components/sign-in-form";
 import { getSession, googleEnabled } from "@/modules/auth/server";
 import { safeNext } from "@/modules/auth/validation";
 
+// Admin-only sign-in (customers order as guests). Not linked from the site. Moves to /admin/sign-in
+// with the admin area.
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
 export default async function SignInPage({ searchParams }: PageProps<"/sign-in">) {
@@ -17,20 +18,12 @@ export default async function SignInPage({ searchParams }: PageProps<"/sign-in">
 
   const google = await googleEnabled();
   const error = params.error === "google" ? "Google sign-in didn't work. Please try again." : undefined;
-  const registerHref = next === "/" ? "/register" : `/register?next=${encodeURIComponent(next)}`;
 
   return (
     <AuthCard
-      eyebrow="Welcome back"
+      eyebrow="Cakes by Ish admin"
       title="Sign in"
-      footer={
-        <>
-          New to Cakes by Ish?{" "}
-          <Link href={registerHref} className="font-medium text-rose-text underline underline-offset-4">
-            Create an account
-          </Link>
-        </>
-      }
+      footer="Customers don't need an account. Just order as a guest."
     >
       {google && (
         <>

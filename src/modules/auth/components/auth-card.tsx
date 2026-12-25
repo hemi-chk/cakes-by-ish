@@ -1,4 +1,4 @@
-/** Centred card that holds the sign-in and register forms. */
+/** Centred card that holds the admin sign-in form. */
 export function AuthCard({
   eyebrow,
   title,

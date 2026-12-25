@@ -9,3 +9,29 @@ export type Announcement = {
   endsAt: string; // ISO date, Europe/London
   active: boolean;
 };
+
+// Catalog (CLAUDE.md "Data model": cake_types, cakes). Two columns beyond the spec, needed by the
+// pages: `slug` (for URLs like /cakes/birthday) and `image_alt` (photo description for screen readers).
+// Prices are whole pence (4500 = £45) so money never goes through floating point.
+
+export type CakeType = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  imageKey: string | null;
+  displayOrder: number;
+};
+
+export type Cake = {
+  id: number;
+  cakeTypeId: number;
+  slug: string;
+  name: string;
+  description: string | null;
+  price: number; // pence
+  imageKeys: string[]; // first one is the main photo
+  imageAlt: string | null;
+  available: boolean;
+  featured: boolean;
+};

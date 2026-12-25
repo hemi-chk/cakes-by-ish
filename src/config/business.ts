@@ -16,6 +16,13 @@ export const business = {
   cakeMessageMaxLength: 40,
 } as const;
 
-export function formatPrice(amount: number) {
-  return new Intl.NumberFormat(business.locale, { style: "currency", currency: business.currency }).format(amount);
+/** Formats a price stored in whole pence: 4500 → "£45", 4550 → "£45.50". */
+export function formatPrice(pence: number) {
+  const whole = pence % 100 === 0;
+  return new Intl.NumberFormat(business.locale, {
+    style: "currency",
+    currency: business.currency,
+    minimumFractionDigits: whole ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(pence / 100);
 }

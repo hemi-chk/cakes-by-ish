@@ -15,39 +15,81 @@ type FieldProps = Omit<React.ComponentProps<"input">, "id"> & {
  * screen readers read them with the field.
  */
 export function Field({ label, helper, error, className, ...props }: FieldProps) {
-  const id = useId();
-  const helperId = `${id}-helper`;
-  const errorId = `${id}-error`;
-  const describedBy = [helper && helperId, error && errorId].filter(Boolean).join(" ") || undefined;
+  const ids = useFieldIds(helper, error);
 
   return (
     <div className={className}>
-      <label htmlFor={id} className="block text-sm font-medium text-cocoa">
+      <label htmlFor={ids.id} className="block text-sm font-medium text-cocoa">
         {label}
       </label>
       <input
-        id={id}
+        id={ids.id}
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        className={cn(
-          "mt-2 h-12 w-full rounded-[8px] border bg-white px-3.5 text-base text-cocoa transition-colors outline-none placeholder:text-cocoa-soft/70",
-          "focus-visible:border-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa",
-          error ? "border-danger" : "border-line-strong",
-        )}
+        aria-describedby={ids.describedBy}
+        className={cn(controlClass, "h-12 px-3.5", error ? "border-danger" : "border-line-strong")}
         {...props}
       />
+      <FieldNotes ids={ids} helper={helper} error={error} />
+    </div>
+  );
+}
+
+type TextareaFieldProps = Omit<React.ComponentProps<"textarea">, "id"> & {
+  label: string;
+  helper?: string;
+  error?: string;
+};
+
+/** Labelled textarea — §5.8: min height 120px, padding 12px 14px, otherwise the same as Field. */
+export function TextareaField({ label, helper, error, className, ...props }: TextareaFieldProps) {
+  const ids = useFieldIds(helper, error);
+
+  return (
+    <div className={className}>
+      <label htmlFor={ids.id} className="block text-sm font-medium text-cocoa">
+        {label}
+      </label>
+      <textarea
+        id={ids.id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={ids.describedBy}
+        className={cn(controlClass, "min-h-[120px] resize-y px-3.5 py-3", error ? "border-danger" : "border-line-strong")}
+        {...props}
+      />
+      <FieldNotes ids={ids} helper={helper} error={error} />
+    </div>
+  );
+}
+
+const controlClass =
+  "mt-2 w-full rounded-[8px] border bg-white text-base text-cocoa transition-colors outline-none placeholder:text-cocoa-soft/70 focus-visible:border-rose focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cocoa";
+
+type FieldIds = ReturnType<typeof useFieldIds>;
+
+function useFieldIds(helper?: string, error?: string) {
+  const id = useId();
+  const helperId = `${id}-helper`;
+  const errorId = `${id}-error`;
+  const describedBy = [helper && !error && helperId, error && errorId].filter(Boolean).join(" ") || undefined;
+  return { id, helperId, errorId, describedBy };
+}
+
+/** Helper text and error message under a field — §5.8. */
+export function FieldNotes({ ids, helper, error }: { ids: Pick<FieldIds, "helperId" | "errorId">; helper?: string; error?: string }) {
+  return (
+    <>
       {helper && !error && (
-        <p id={helperId} className="mt-1.5 text-[13px] text-cocoa-soft">
+        <p id={ids.helperId} className="mt-1.5 text-[13px] text-cocoa-soft">
           {helper}
         </p>
       )}
       {error && (
-        <p id={errorId} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-danger">
+        <p id={ids.errorId} className="mt-1.5 flex items-center gap-1.5 text-[13px] text-danger">
           <CircleAlert aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.8} />
           {error}
         </p>
       )}
-    </div>
+    </>
   );
 }
 

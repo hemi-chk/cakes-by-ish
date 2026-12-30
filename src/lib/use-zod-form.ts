@@ -25,13 +25,13 @@ export function useZodForm<S extends z.ZodType<Record<string, unknown>>>(schema:
     return result;
   }
 
-  /** Props for a <Field>: value, onChange, error. */
+  /** Props for a <Field> or <TextareaField>: value, onChange, error. */
   function field<K extends keyof z.input<S> & string>(name: K) {
     return {
       name,
       value: (values[name] ?? "") as string,
       error: errors[name],
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const next = { ...(values as Record<string, unknown>), [name]: e.target.value } as z.input<S>;
         setValues(next);
         if (submitted) check(next);

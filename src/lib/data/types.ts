@@ -35,3 +35,13 @@ export type Cake = {
   available: boolean;
   featured: boolean;
 };
+
+// reviews table. Customers submit reviews from the homepage; they stay hidden until the admin approves.
+export type Review = {
+  id: number;
+  customerName: string;
+  rating: number; // 1–5
+  text: string;
+  approved: boolean;
+  createdAt: string; // ISO date-time
+};

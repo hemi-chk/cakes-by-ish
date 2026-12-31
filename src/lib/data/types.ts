@@ -36,6 +36,16 @@ export type Cake = {
   featured: boolean;
 };
 
+// cupcake_types table. Sold as matching cupcakes with a cake, or on their own.
+export type CupcakeType = {
+  id: number;
+  name: string;
+  description: string | null;
+  price: number; // pence, per cupcake
+  imageKey: string | null;
+  available: boolean;
+};
+
 // reviews table. Customers submit reviews from the homepage; they stay hidden until the admin approves.
 export type Review = {
   id: number;

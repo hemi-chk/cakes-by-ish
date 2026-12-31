@@ -1,4 +1,4 @@
-import type { Cake, CakeType } from "./types";
+import type { Cake, CakeType, CupcakeType } from "./types";
 
 // Mock catalog until D1 lands. Shapes match the cake_types / cakes tables; the prices are dummy values
 // for the seed, not the client's real prices. Image keys are paths in public/images for now (R2 keys later).
@@ -45,6 +45,14 @@ const cakes: Cake[] = [
   { id: 23, cakeTypeId: 10, slug: "best-dad-ever", name: "Best Dad Ever", description: "Blue buttercream with white chocolate drips and a Best Dad Ever plaque.", price: 5000, imageKeys: ["/images/cake-fathers-day.jpg"], imageAlt: "Blue buttercream cake with white chocolate drips and a Best Dad Ever plaque, ringed with blue rosettes", available: true, featured: false },
 ];
 
+const cupcakeTypes: CupcakeType[] = [
+  { id: 1, name: "Vanilla", description: "Vanilla sponge with vanilla buttercream.", price: 250, imageKey: null, available: true },
+  { id: 2, name: "Chocolate", description: "Chocolate sponge with chocolate buttercream.", price: 250, imageKey: null, available: true },
+  { id: 3, name: "Red Velvet", description: "Red velvet sponge with cream cheese frosting.", price: 300, imageKey: null, available: true },
+  { id: 4, name: "Lemon", description: "Lemon sponge with lemon buttercream.", price: 275, imageKey: null, available: true },
+  { id: 5, name: "Salted Caramel", description: "Caramel sponge with salted caramel buttercream.", price: 300, imageKey: null, available: true },
+];
+
 /** All cake types in display order. */
 export async function getCakeTypes(): Promise<CakeType[]> {
   return [...cakeTypes].sort((a, b) => a.displayOrder - b.displayOrder);
@@ -59,4 +67,23 @@ export async function getAvailableCakes(cakeTypeId?: number): Promise<Cake[]> {
   return cakes
     .filter((c) => c.available && (cakeTypeId === undefined || c.cakeTypeId === cakeTypeId))
     .sort((a, b) => Number(b.featured) - Number(a.featured) || a.id - b.id);
+}
+
+/** One cake by its type slug and its own slug, or null if it doesn't exist, is unavailable or sits under another type. */
+export async function getCakeBySlugs(typeSlug: string, cakeSlug: string): Promise<{ cake: Cake; type: CakeType } | null> {
+  const type = cakeTypes.find((t) => t.slug === typeSlug);
+  const cake = cakes.find((c) => c.slug === cakeSlug && c.available);
+  if (!type || !cake || cake.cakeTypeId !== type.id) return null;
+  return { cake, type };
+}
+
+/** Every available cake with its type slug, for building the cake pages ahead of time. */
+export async function getCakePaths(): Promise<{ type: string; cake: string }[]> {
+  const slugById = new Map(cakeTypes.map((t) => [t.id, t.slug]));
+  return cakes.filter((c) => c.available).map((c) => ({ type: slugById.get(c.cakeTypeId)!, cake: c.slug }));
+}
+
+/** Cupcake flavours customers can add to a cake or order on their own. */
+export async function getAvailableCupcakeTypes(): Promise<CupcakeType[]> {
+  return cupcakeTypes.filter((c) => c.available);
 }

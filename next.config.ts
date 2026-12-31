@@ -8,11 +8,10 @@ const nextConfig: NextConfig = {
   // public/images are already resized and compressed by `pnpm images`, so serve them as-is for now.
   // TODO before launch: switch to Cloudflare Images for AVIF/WebP and per-device sizes.
   images: { unoptimized: true },
-  // Pages that aren't built yet show a "Coming soon" page. Remove each line once its page exists.
-  // Temporary (307) so browsers don't remember them.
+  // Temporary (307) so browsers don't remember them. Pages that aren't built yet can point at
+  // /coming-soon here the same way.
   async redirects() {
     return [
-      ...["/privacy"].map((source) => ({ source, destination: "/coming-soon", permanent: false })),
       // Short, shareable link to the custom request form with Cupcakes picked.
       { source: "/custom-cupcakes", destination: "/custom-cakes?type=cupcakes", permanent: false },
     ];

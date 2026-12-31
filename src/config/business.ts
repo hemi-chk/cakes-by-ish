@@ -14,6 +14,17 @@ export const business = {
 
   // Unconfirmed: character limit for the message piped on a cake.
   cakeMessageMaxLength: 40,
+
+  customRequest: {
+    // Unconfirmed: how many days' notice a custom cake needs (open item "minimum notice").
+    minNoticeDays: 7,
+    photos: {
+      min: 1,
+      max: 5,
+      maxBytes: 10 * 1024 * 1024, // 10 MB each
+      types: ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],
+    },
+  },
 } as const;
 
 /** Formats a price stored in whole pence: 4500 → "£45", 4550 → "£45.50". */
@@ -25,4 +36,15 @@ export function formatPrice(pence: number) {
     minimumFractionDigits: whole ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(pence / 100);
+}
+
+/** Formats a YYYY-MM-DD date for people: "2027-02-13" → "Saturday 13 February 2027". */
+export function formatDate(yyyyMmDd: string) {
+  return new Intl.DateTimeFormat(business.locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC", // the string is already a London calendar date
+  }).format(new Date(`${yyyyMmDd}T12:00:00Z`));
 }

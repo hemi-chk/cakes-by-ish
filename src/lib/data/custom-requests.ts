@@ -1,0 +1,48 @@
+import type { CustomRequest } from "./types";
+
+// Mock custom requests until D1 lands: one per status, so every state of /custom/<token> can be seen at
+// /custom/demo-pending, /custom/demo-quoted, /custom/demo-accepted and /custom/demo-declined.
+// Development only. Real tokens are long and random (CLAUDE.md "Security & privacy").
+
+const base = {
+  customerName: "Sample Customer",
+  customerEmail: "sample@example.com",
+  customerPhone: "07700 900123",
+  description:
+    "Two-tier birthday cake like the photo, in peach and white with gold butterflies. Please put \"Amara 7\" on the top tier.",
+  size: "2 tiers, about 30 people",
+  flavour: "Vanilla",
+  filling: "Strawberry jam and buttercream",
+  theme: "Peach, white and gold butterflies",
+  dateNeeded: "2027-02-13",
+  allergyNotes: "One guest has a nut allergy",
+  createdAt: "2027-01-02T10:15:00Z",
+  imageKeys: ["/images/cake-butterfly.jpg", "/images/cake-crown-butterfly.jpg"],
+} satisfies Partial<CustomRequest>;
+
+const mockRequests: CustomRequest[] = [
+  { ...base, id: 41, accessToken: "demo-pending", status: "pending", quotedPrice: null, adminNote: null, quotedAt: null },
+  {
+    ...base,
+    id: 42,
+    accessToken: "demo-quoted",
+    status: "quoted",
+    quotedPrice: 9500,
+    adminNote: "Lovely design! The price includes the gold butterflies and the name on the top tier. Nut-free kitchen prep is no problem.",
+    quotedAt: "2027-01-02T18:40:00Z",
+  },
+  { ...base, id: 43, accessToken: "demo-accepted", status: "accepted", quotedPrice: 9500, adminNote: null, quotedAt: "2027-01-02T18:40:00Z" },
+  { ...base, id: 44, accessToken: "demo-declined", status: "declined", quotedPrice: 9500, adminNote: null, quotedAt: "2027-01-02T18:40:00Z" },
+];
+
+/** The request behind a private link, or null. Never look requests up by id on public pages. */
+export async function getCustomRequestByToken(token: string): Promise<CustomRequest | null> {
+  if (process.env.NODE_ENV === "production") return null;
+  return mockRequests.find((r) => r.accessToken === token) ?? null;
+}
+
+/** Private link token of the order created when the customer accepted this request, or null. */
+export async function getOrderTokenForCustomRequest(customRequestId: number): Promise<string | null> {
+  const request = mockRequests.find((r) => r.id === customRequestId);
+  return request?.status === "accepted" ? "demo-order" : null;
+}

@@ -55,3 +55,27 @@ export type Review = {
   approved: boolean;
   createdAt: string; // ISO date-time
 };
+
+// custom_requests table (+ custom_request_images). Customers reach theirs through /custom/<accessToken>.
+export type CustomRequestStatus = "pending" | "quoted" | "accepted" | "declined" | "cancelled";
+
+export type CustomRequest = {
+  id: number;
+  accessToken: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  description: string;
+  size: string;
+  flavour: string | null;
+  filling: string | null;
+  theme: string | null;
+  dateNeeded: string; // YYYY-MM-DD
+  allergyNotes: string | null;
+  status: CustomRequestStatus;
+  quotedPrice: number | null; // pence
+  adminNote: string | null;
+  quotedAt: string | null; // ISO date-time
+  createdAt: string; // ISO date-time
+  imageKeys: string[]; // from custom_request_images (private R2 keys later)
+};

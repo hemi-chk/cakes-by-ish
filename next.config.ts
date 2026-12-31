@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
   // Pages that aren't built yet show a "Coming soon" page. Remove each line once its page exists.
   // Temporary (307) so browsers don't remember them.
   async redirects() {
-    return ["/cupcakes", "/custom-cakes", "/cart", "/privacy"].map(
+    return ["/cupcakes", "/cart", "/order/:token", "/privacy"].map(
       (source) => ({ source, destination: "/coming-soon", permanent: false }),
     );
   },

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 
 // Admin sections that aren't built yet. Each one is removed from here when its own page lands.
 const upcoming: Record<string, { title: string; text: string }> = {
-  orders: { title: "Orders", text: "Standard orders and custom requests, payment slips and status updates." },
   reviews: { title: "Reviews", text: "Approve new reviews before they appear on the site, or hide them." },
   cupcakes: { title: "Cupcakes", text: "Cupcake flavours, prices, photos and the Available switch." },
   announcements: { title: "Announcements", text: "The banner message at the top of the homepage, with start and end dates." },

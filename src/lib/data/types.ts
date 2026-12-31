@@ -125,6 +125,15 @@ export type Order = {
   slipUploadedAt: string | null; // latest payment_slips.uploaded_at
 };
 
+// payment_slips table. Private files in R2, shown to the admin through a route that checks the role.
+export type PaymentSlip = {
+  id: number;
+  orderId: number;
+  r2Key: string;
+  contentType: string; // application/pdf or image/*
+  uploadedAt: string; // ISO date-time
+};
+
 // settings table (key/value). Edited by the admin.
 export type Settings = {
   whatsappNumber: string;

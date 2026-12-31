@@ -1,5 +1,6 @@
 import { ChevronRight, ClipboardCheck, FileCheck, MessageSquareQuote, Plus, Star, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { connection } from "next/server";
 
 import { Button } from "@/components/ui/button";
 import { business, formatDate, formatPrice } from "@/config/business";
@@ -7,7 +8,8 @@ import { getCustomRequestsForAdmin } from "@/lib/data/custom-requests";
 import { getOrdersForAdmin } from "@/lib/data/orders";
 import { getAllReviewsForAdmin } from "@/lib/data/reviews";
 import { cn } from "@/lib/utils";
-import { orderReference, orderStatusLabel } from "@/modules/orders/format";
+import { orderReference } from "@/modules/orders/format";
+import { adminOrderStatusLabel } from "@/modules/orders/status";
 
 function greeting() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: business.timeZone }).format(new Date()));
@@ -15,13 +17,14 @@ function greeting() {
 }
 
 export default async function AdminHome() {
+  await connection(); // render on every visit: the greeting and counts must be live, not from build time
   const [orders, requests, reviews] = await Promise.all([getOrdersForAdmin(), getCustomRequestsForAdmin(), getAllReviewsForAdmin()]);
 
   const todo: { label: string; count: number; href: string; icon: LucideIcon; urgent?: boolean }[] = [
-    { label: "Payment slips to check", count: orders.filter((o) => o.status === "slip_uploaded").length, href: "/admin/orders", icon: FileCheck, urgent: true },
-    { label: "Custom requests to quote", count: requests.filter((r) => r.status === "pending").length, href: "/admin/orders", icon: MessageSquareQuote, urgent: true },
+    { label: "Payment slips to check", count: orders.filter((o) => o.status === "slip_uploaded").length, href: "/admin/orders?filter=action", icon: FileCheck, urgent: true },
+    { label: "Custom requests to quote", count: requests.filter((r) => r.status === "pending").length, href: "/admin/orders?tab=custom&filter=quote", icon: MessageSquareQuote, urgent: true },
     { label: "Reviews to approve", count: reviews.filter((r) => !r.approved).length, href: "/admin/reviews", icon: Star },
-    { label: "Waiting for a deposit", count: orders.filter((o) => o.status === "pending_payment").length, href: "/admin/orders", icon: ClipboardCheck },
+    { label: "Waiting for a deposit", count: orders.filter((o) => o.status === "pending_payment").length, href: "/admin/orders?filter=deposit", icon: ClipboardCheck },
   ];
 
   const upcoming = orders
@@ -78,19 +81,21 @@ export default async function AdminHome() {
         {upcoming.length > 0 ? (
           <ul className="mt-4 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
             {upcoming.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-4 px-4 py-3.5">
-                <div className="min-w-0">
-                  <p className="font-medium text-cocoa">
-                    {formatDate(o.dateNeeded)} · {o.fulfilment === "delivery" ? "Delivery" : "Collection"}
-                  </p>
-                  <p className="type-small truncate text-cocoa-soft">
-                    {orderReference(o.id)} · {o.customerName} · {o.items.map((i) => i.name).join(", ")}
-                  </p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="font-bold text-cocoa tabular-nums">{formatPrice(o.total)}</p>
-                  <p className="type-small text-rose-text">{orderStatusLabel[o.status]}</p>
-                </div>
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="flex items-center justify-between gap-4 px-4 py-3.5 hover:bg-blush-mist/60">
+                  <div className="min-w-0">
+                    <p className="font-medium text-cocoa">
+                      {formatDate(o.dateNeeded)} · {o.fulfilment === "delivery" ? "Delivery" : "Collection"}
+                    </p>
+                    <p className="type-small truncate text-cocoa-soft">
+                      {orderReference(o.id)} · {o.customerName} · {o.items.map((i) => i.name).join(", ")}
+                    </p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="font-bold text-cocoa tabular-nums">{formatPrice(o.total)}</p>
+                    <p className="type-small text-rose-text">{adminOrderStatusLabel[o.status]}</p>
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>

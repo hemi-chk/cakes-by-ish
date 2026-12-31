@@ -3,7 +3,9 @@ import type { CustomRequest } from "./types";
 // Mock custom requests until D1 lands: one per status, so every state of /custom/<token> can be seen at
 // /custom/demo-pending, /custom/demo-quoted, /custom/demo-accepted and /custom/demo-declined, plus a
 // quoted cupcake request at /custom/demo-cupcakes.
-// Development only. Real tokens are long and random (CLAUDE.md "Security & privacy").
+// Shown on the live site too, so the client can try the whole flow before the backend lands. All
+// clearly "Sample Customer" and nothing is saved. TODO(backend): delete with the mock data. Real tokens
+// are long and random (CLAUDE.md "Security & privacy").
 
 const base = {
   kind: "cake",
@@ -56,7 +58,6 @@ const mockRequests: CustomRequest[] = [
 
 /** The request behind a private link, or null. Never look requests up by id on public pages. */
 export async function getCustomRequestByToken(token: string): Promise<CustomRequest | null> {
-  if (process.env.NODE_ENV === "production") return null;
   return mockRequests.find((r) => r.accessToken === token) ?? null;
 }
 
@@ -68,6 +69,15 @@ export async function getOrderTokenForCustomRequest(customRequestId: number): Pr
 
 /** Every custom request, newest first. TODO(backend): admin only. */
 export async function getCustomRequestsForAdmin(): Promise<CustomRequest[]> {
-  if (process.env.NODE_ENV === "production") return [];
   return [...mockRequests].sort((a, b) => b.id - a.id);
+}
+
+/** One custom request by id, or null. TODO(backend): admin only. */
+export async function getCustomRequestByIdForAdmin(id: number): Promise<CustomRequest | null> {
+  return mockRequests.find((r) => r.id === id) ?? null;
+}
+
+/** The order created from an accepted request, as { id } for linking, or null. TODO(backend): admin only. */
+export async function getOrderIdForCustomRequest(customRequestId: number): Promise<number | null> {
+  return customRequestId === 43 ? 62 : null;
 }

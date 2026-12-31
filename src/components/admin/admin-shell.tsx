@@ -21,12 +21,12 @@ import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTri
 import { cn } from "@/lib/utils";
 import { signOut } from "@/modules/auth/client";
 
-type NavItem = { label: string; href: string; icon: LucideIcon | typeof CupcakeIcon; mobile?: boolean };
+type NavItem = { label: string; href: string; icon: LucideIcon | typeof CupcakeIcon; mobile?: boolean; also?: string[] };
 
 // `mobile: true` items sit in the phone's bottom bar; the rest are under "More".
 const nav: NavItem[] = [
   { label: "Home", href: "/admin", icon: LayoutDashboard, mobile: true },
-  { label: "Orders", href: "/admin/orders", icon: ClipboardList, mobile: true },
+  { label: "Orders", href: "/admin/orders", icon: ClipboardList, mobile: true, also: ["/admin/requests"] },
   { label: "Cakes", href: "/admin/cakes", icon: Cake, mobile: true },
   { label: "Reviews", href: "/admin/reviews", icon: Star, mobile: true },
   { label: "Cupcakes", href: "/admin/cupcakes", icon: CupcakeIcon },
@@ -34,8 +34,9 @@ const nav: NavItem[] = [
   { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
-function isActive(pathname: string, href: string) {
-  return href === "/admin" ? pathname === "/admin" : pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, item: NavItem) {
+  if (item.href === "/admin") return pathname === "/admin";
+  return [item.href, ...(item.also ?? [])].some((href) => pathname === href || pathname.startsWith(`${href}/`));
 }
 
 /** Admin layout: top bar, desktop sidebar, phone bottom bar (Ishani mostly uses it on her phone). */
@@ -81,7 +82,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <ul className="sticky top-24 flex flex-col gap-1">
             {nav.map((item) => (
               <li key={item.href}>
-                <NavLink item={item} active={isActive(pathname, item.href)} />
+                <NavLink item={item} active={isActive(pathname, item)} />
               </li>
             ))}
           </ul>
@@ -95,7 +96,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           {nav
             .filter((i) => i.mobile)
             .map((item) => {
-              const active = isActive(pathname, item.href);
+              const active = isActive(pathname, item);
               return (
                 <li key={item.href}>
                   <Link
@@ -124,7 +125,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                     .map((item) => (
                       <li key={item.href}>
                         <SheetClose asChild>
-                          <NavLink item={item} active={isActive(pathname, item.href)} />
+                          <NavLink item={item} active={isActive(pathname, item)} />
                         </SheetClose>
                       </li>
                     ))}

@@ -67,3 +67,15 @@ export function formatDate(yyyyMmDd: string) {
     timeZone: "UTC", // the string is already a London calendar date
   }).format(new Date(`${yyyyMmDd}T12:00:00Z`));
 }
+
+/** Formats an ISO date-time in London time: "2027-01-02T12:05:00Z" → "2 Jan 2027, 12:05". */
+export function formatDateTime(iso: string) {
+  return new Intl.DateTimeFormat(business.locale, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: business.timeZone,
+  }).format(new Date(iso));
+}

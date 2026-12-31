@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { business } from "@/config/business";
 import { londonDatePlus } from "@/lib/dates";
+import { poundsToPence } from "@/modules/catalog/validation";
 
 const { minNoticeDays, photos, cupcakeCount } = business.customRequest;
 
@@ -76,3 +77,25 @@ export function checkPhotos(files: Pick<File, "type" | "size" | "name">[]): stri
   }
   return null;
 }
+
+export const quoteRules = { noteMax: 500, maxPrice: 200000 /* £2,000 */ } as const;
+
+/**
+ * The admin's quote for a custom request. The sendQuote server action must check role === "admin",
+ * that the request is still pending or quoted, and parse with this again.
+ */
+export const quoteSchema = z.object({
+  price: z
+    .string()
+    .trim()
+    .min(1, "Enter a price")
+    .transform(poundsToPence)
+    .refine((p) => !Number.isNaN(p), "Enter a price like 95 or 95.50")
+    .refine((p) => p > 0, "The price must be more than £0")
+    .refine((p) => p <= quoteRules.maxPrice, "That price looks too high. Check it and try again"),
+  note: z
+    .string()
+    .trim()
+    .max(quoteRules.noteMax, `Keep the note to ${quoteRules.noteMax} characters or fewer`)
+    .transform((v) => v || null),
+});

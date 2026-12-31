@@ -8,13 +8,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ChoiceCard } from "@/components/ui/choice-card";
 import { Field, FormError, TextareaField } from "@/components/ui/field";
 import { business, formatPrice } from "@/config/business";
 import { site } from "@/config/site";
 import { londonDatePlus } from "@/lib/dates";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useZodForm } from "@/lib/use-zod-form";
-import { cn } from "@/lib/utils";
 import { cartItemTotal, clearCart, useCart, type CartItem } from "@/modules/cart/cart-store";
 
 import { forgetSavedDetails, loadSavedDetails, sameAsSaved, saveDetails, type SavedDetails } from "../saved-details";
@@ -81,7 +81,8 @@ function CheckoutForm({ items }: { items: CartItem[] }) {
     setError(undefined);
     try {
       // TODO(backend): placeOrder server action. Send { checkout: form values, items: each cart line as
-      // { cakeId, message, cupcakes: [{ cupcakeTypeId, quantity }] } }, parse with placeOrderSchema, look up
+      // { kind: "cake", cakeId, message, cupcakes: [{ cupcakeTypeId, quantity }] } or
+      // { kind: "cupcakes", cupcakes: [...] } (saved as an order_item with cake_id null) }, parse with placeOrderSchema, look up
       // prices, save the order (pending_payment) with a fresh access_token, email the order link, notify
       // the admin, and return the token. If a cake is no longer available, return an error naming it.
       await new Promise((resolve) => setTimeout(resolve, 900));
@@ -240,39 +241,6 @@ function CheckoutForm({ items }: { items: CartItem[] }) {
   );
 }
 
-type ChoiceCardProps = {
-  name: string;
-  value: string;
-  checked: boolean;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-  invalid: boolean;
-};
-
-/** A big tappable radio button with an icon and a line of text. */
-function ChoiceCard({ name, value, checked, onChange, icon, title, text, invalid }: ChoiceCardProps) {
-  return (
-    <label
-      className={cn(
-        "flex cursor-pointer items-center gap-4 rounded-xl border-[1.5px] bg-white p-4 transition-colors",
-        "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-cocoa",
-        checked ? "border-rose bg-blush-mist" : invalid ? "border-danger" : "border-line-strong hover:bg-blush-mist",
-      )}
-    >
-      <input type="radio" name={name} value={value} checked={checked} onChange={onChange} className="sr-only" />
-      <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-full", checked ? "bg-rose text-white" : "bg-blush-soft text-rose-text")}>
-        {icon}
-      </span>
-      <span>
-        <span className="block font-medium text-cocoa">{title}</span>
-        <span className="type-small block text-cocoa-soft">{text}</span>
-      </span>
-    </label>
-  );
-}
-
 function OrderSummary({ items, total }: { items: CartItem[]; total: number }) {
   return (
     <aside aria-label="Your order" className="rounded-2xl border border-line bg-white p-5 sm:p-6 lg:sticky lg:top-28">
@@ -295,7 +263,11 @@ function OrderSummary({ items, total }: { items: CartItem[]; total: number }) {
               </div>
               {item.message && <p className="type-small truncate text-cocoa-soft">&ldquo;{item.message}&rdquo;</p>}
               {item.cupcakes.length > 0 && (
-                <p className="type-small text-cocoa-soft">+ {item.cupcakes.reduce((s, c) => s + c.quantity, 0)} cupcakes</p>
+                <p className="type-small text-cocoa-soft">
+                  {item.kind === "cupcakes"
+                    ? item.cupcakes.map((c) => `${c.quantity} ${c.name}`).join(", ")
+                    : `+ ${item.cupcakes.reduce((s, c) => s + c.quantity, 0)} cupcakes`}
+                </p>
               )}
             </div>
           </li>

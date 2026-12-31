@@ -14,12 +14,13 @@ export type CartCupcake = {
 
 export type CartItem = {
   id: string; // random, so the same cake can be added twice with different messages
-  cakeId: number;
+  kind: "cake" | "cupcakes"; // "cupcakes" = a box of cupcakes on its own (no cake)
+  cakeId: number | null; // null for a cupcake box
   name: string;
   href: string;
   imageKey: string | null;
   imageAlt: string | null;
-  unitPrice: number; // pence
+  unitPrice: number; // pence, the cake's price (0 for a cupcake box)
   message: string;
   cupcakes: CartCupcake[];
 };
@@ -42,7 +43,8 @@ function read(): CartItem[] {
   cachedRaw = raw;
   try {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    cachedItems = Array.isArray(parsed) ? (parsed as CartItem[]) : EMPTY;
+    // Carts saved before cupcake boxes existed have no "kind": they're all cakes.
+    cachedItems = Array.isArray(parsed) ? (parsed as CartItem[]).map((i) => ({ ...i, kind: i.kind ?? "cake" })) : EMPTY;
   } catch {
     cachedItems = EMPTY;
   }

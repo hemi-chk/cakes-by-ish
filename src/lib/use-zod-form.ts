@@ -39,6 +39,13 @@ export function useZodForm<S extends z.ZodType<Record<string, unknown>>>(schema:
     };
   }
 
+  /** Sets several values at once, e.g. clearing one field when another changes. */
+  function set(patch: Partial<z.input<S>>) {
+    const next = { ...(values as Record<string, unknown>), ...patch } as z.input<S>;
+    setValues(next);
+    if (submitted) check(next);
+  }
+
   /** Validates everything; returns the parsed data, or null (and shows the errors). */
   function validate(): z.output<S> | null {
     setSubmitted(true);
@@ -46,5 +53,5 @@ export function useZodForm<S extends z.ZodType<Record<string, unknown>>>(schema:
     return result.success ? result.data : null;
   }
 
-  return { values, field, validate };
+  return { values, field, set, validate };
 }

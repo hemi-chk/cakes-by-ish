@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import { useCart } from "../cart-store";
 
-/** Header cart icon with a rose badge showing how many cakes are in the cart. */
+/** Header cart icon with a rose badge showing how many items are in the cart. */
 export function CartButton() {
   const count = useCart().length;
   const label = count === 0 ? "Cart, empty" : `Cart, ${count} ${count === 1 ? "item" : "items"}`;

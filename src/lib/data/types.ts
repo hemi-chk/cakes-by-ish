@@ -62,11 +62,12 @@ export type CustomRequestStatus = "pending" | "quoted" | "accepted" | "declined"
 export type CustomRequest = {
   id: number;
   accessToken: string;
+  kind: "cake" | "cupcakes";
   customerName: string;
   customerEmail: string;
   customerPhone: string;
   description: string;
-  size: string;
+  size: string; // cake: size or servings; cupcakes: how many
   flavour: string | null;
   filling: string | null;
   theme: string | null;

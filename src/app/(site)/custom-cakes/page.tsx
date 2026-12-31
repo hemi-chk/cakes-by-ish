@@ -5,8 +5,8 @@ import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { CustomRequestForm } from "@/modules/custom-requests/components/custom-request-form";
 
 export const metadata: Metadata = {
-  title: "Custom cakes",
-  description: "Send us a photo of the cake you're dreaming of and we'll send you a price before you pay anything.",
+  title: "Custom cakes & cupcakes",
+  description: "Send us a photo of the cake or cupcakes you're dreaming of and we'll send you a price before you pay anything.",
 };
 
 const steps = [
@@ -15,22 +15,26 @@ const steps = [
   { icon: PartyPopper, title: "Accept and enjoy", text: "Happy with it? Accept, pay the deposit and we'll start baking." },
 ];
 
-export default function CustomCakesPage() {
+export default async function CustomCakesPage({ searchParams }: PageProps<"/custom-cakes">) {
+  // /custom-cakes?type=cupcakes (and the /custom-cupcakes shortcut) opens with Cupcakes picked.
+  const initialKind = (await searchParams).type === "cupcakes" ? "cupcakes" : "cake";
+
   return (
     <>
       <section aria-labelledby="custom-title" className="bg-blush px-5 pt-12 pb-12 sm:px-10 lg:pt-16 lg:pb-16">
         <RevealGroup onLoad className="mx-auto flex max-w-[720px] flex-col items-center text-center">
           <RevealItem>
-            <p className="type-eyebrow text-rose-text">Custom cakes</p>
+            <p className="type-eyebrow text-rose-text">Custom cakes &amp; cupcakes</p>
           </RevealItem>
           <RevealItem>
             <h1 id="custom-title" className="type-display-lg mt-4">
-              Your cake, your way
+              Your design, your way
             </h1>
           </RevealItem>
           <RevealItem>
             <p className="type-body-lg mt-4 max-w-[560px] text-cocoa-body">
-              Seen a cake you love, or have a theme in mind? Send it to us and we&apos;ll bake it for your day.
+              Seen a cake or cupcakes you love, or have a theme in mind? Send it to us and we&apos;ll bake it for
+              your day.
             </p>
           </RevealItem>
         </RevealGroup>
@@ -53,9 +57,9 @@ export default function CustomCakesPage() {
         </ol>
       </section>
 
-      <section aria-label="Custom cake request form" className="bg-cream px-5 py-12 sm:px-10 lg:py-16">
+      <section aria-label="Custom request form" className="bg-cream px-5 py-12 sm:px-10 lg:py-16">
         <div className="mx-auto max-w-[760px] rounded-2xl bg-white-choc p-5 shadow-photo sm:p-10">
-          <CustomRequestForm />
+          <CustomRequestForm key={initialKind} initialKind={initialKind} />
         </div>
       </section>
     </>

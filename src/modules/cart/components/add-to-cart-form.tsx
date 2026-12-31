@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
+import { Check, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -12,6 +12,7 @@ import type { Cake, CupcakeType } from "@/lib/data/types";
 
 import { addCartItem, cartItemTotal } from "../cart-store";
 import { cakeLineSchema } from "../validation";
+import { CupcakePicker, useCupcakeChoice } from "./cupcake-picker";
 
 const { min, max } = business.cupcakes;
 const messageMax = business.cakeMessageMaxLength;
@@ -24,40 +25,21 @@ type Props = {
 
 /**
  * The order panel on a cake page: message on the cake, optional matching cupcakes, running total and
- * Add to cart. Each flavour jumps straight from 0 to the minimum (and back), so the customer can never
- * pick a number the bakery won't make.
+ * Add to cart.
  */
 export function AddToCartForm({ cake, href, cupcakeTypes }: Props) {
   const [message, setMessage] = useState("");
-  const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [error, setError] = useState<string | null>(null);
   const [added, setAdded] = useState(false);
-
-  const totalCupcakes = Object.values(quantities).reduce((sum, q) => sum + q, 0);
-  const chosen = cupcakeTypes
-    .filter((t) => (quantities[t.id] ?? 0) > 0)
-    .map((t) => ({ cupcakeTypeId: t.id, name: t.name, unitPrice: t.price, quantity: quantities[t.id] }));
+  const cupcakes = useCupcakeChoice(cupcakeTypes);
+  const chosen = cupcakes.chosen;
+  const totalCupcakes = cupcakes.total;
   const total = cartItemTotal({ unitPrice: cake.price, cupcakes: chosen });
-
-  function step(id: number, direction: 1 | -1) {
-    setError(null);
-    setQuantities((prev) => {
-      const current = prev[id] ?? 0;
-      let next = current + direction;
-      if (direction === 1 && current === 0) next = min;
-      if (direction === -1 && current <= min) next = 0;
-      return { ...prev, [id]: next };
-    });
-  }
-
-  function canIncrease(id: number) {
-    const current = quantities[id] ?? 0;
-    return totalCupcakes + (current === 0 ? min : 1) <= max;
-  }
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     const parsed = cakeLineSchema.safeParse({
+      kind: "cake",
       cakeId: cake.id,
       message,
       cupcakes: chosen.map(({ cupcakeTypeId, quantity }) => ({ cupcakeTypeId, quantity })),
@@ -68,6 +50,7 @@ export function AddToCartForm({ cake, href, cupcakeTypes }: Props) {
     }
 
     addCartItem({
+      kind: "cake",
       cakeId: cake.id,
       name: cake.name,
       href,
@@ -82,7 +65,7 @@ export function AddToCartForm({ cake, href, cupcakeTypes }: Props) {
 
   function reset() {
     setMessage("");
-    setQuantities({});
+    cupcakes.reset();
     setError(null);
   }
 
@@ -109,44 +92,9 @@ export function AddToCartForm({ cake, href, cupcakeTypes }: Props) {
             <p className="type-small mt-1 text-cocoa-soft">
               At least {min} of each flavour, up to {max} in total.
             </p>
-            <ul className="mt-4 divide-y divide-line rounded-xl border border-line bg-white">
-              {cupcakeTypes.map((t) => {
-                const qty = quantities[t.id] ?? 0;
-                return (
-                  <li key={t.id} className="flex items-center justify-between gap-4 px-4 py-3.5">
-                    <div className="min-w-0">
-                      <p className="font-medium text-cocoa">{t.name}</p>
-                      <p className="type-small text-cocoa-soft">{formatPrice(t.price)} each</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`${t.name} cupcakes`}>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={qty <= min ? `Remove ${t.name} cupcakes` : `One less ${t.name}`}
-                        disabled={qty === 0}
-                        onClick={() => step(t.id, -1)}
-                      >
-                        <Minus />
-                      </Button>
-                      <output aria-live="polite" className="w-8 text-center text-base font-bold text-cocoa tabular-nums">
-                        {qty}
-                      </output>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={qty === 0 ? `Add ${min} ${t.name} cupcakes` : `One more ${t.name}`}
-                        disabled={!canIncrease(t.id)}
-                        onClick={() => step(t.id, 1)}
-                      >
-                        <Plus />
-                      </Button>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mt-4">
+              <CupcakePicker cupcakeTypes={cupcakeTypes} choice={cupcakes} onStep={() => setError(null)} />
+            </div>
             {totalCupcakes > 0 && (
               <p className="type-small mt-2 text-cocoa-soft">
                 {totalCupcakes} cupcakes · {formatPrice(total - cake.price)}

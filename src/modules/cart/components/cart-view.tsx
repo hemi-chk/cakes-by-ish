@@ -26,7 +26,7 @@ export function CartView() {
           <ShoppingBag aria-hidden="true" className="size-8" strokeWidth={1.6} />
         </span>
         <h2 className="type-title mt-5 text-cocoa">Your cart is empty</h2>
-        <p className="type-body mt-2 max-w-[360px] text-cocoa-body">Pick a cake you love and it will wait for you here.</p>
+        <p className="type-body mt-2 max-w-[360px] text-cocoa-body">Pick a cake or some cupcakes and they&apos;ll wait for you here.</p>
         <Button asChild className="mt-7">
           <Link href="/cakes">Browse cakes</Link>
         </Button>
@@ -38,7 +38,7 @@ export function CartView() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-      <ul className="flex flex-col gap-4" aria-label="Cakes in your cart">
+      <ul className="flex flex-col gap-4" aria-label="Items in your cart">
         {items.map((item) => (
           <li key={item.id} className="flex gap-4 rounded-2xl border border-line bg-white p-4 sm:gap-5 sm:p-5">
             <Link
@@ -59,10 +59,12 @@ export function CartView() {
                 <p className="font-bold text-cocoa tabular-nums">{formatPrice(cartItemTotal(item))}</p>
               </div>
               <dl className="type-small mt-2 flex flex-col gap-1 text-cocoa-body">
-                <div className="flex gap-1.5">
-                  <dt className="text-cocoa-soft">Cake:</dt>
-                  <dd>{formatPrice(item.unitPrice)}</dd>
-                </div>
+                {item.kind === "cake" && (
+                  <div className="flex gap-1.5">
+                    <dt className="text-cocoa-soft">Cake:</dt>
+                    <dd>{formatPrice(item.unitPrice)}</dd>
+                  </div>
+                )}
                 {item.message && (
                   <div className="flex gap-1.5">
                     <dt className="text-cocoa-soft">Message:</dt>
@@ -98,7 +100,7 @@ export function CartView() {
           <span className="type-title text-cocoa tabular-nums">{formatPrice(total)}</span>
         </div>
         <p className="type-small mt-2 text-cocoa-soft">
-          {items.length === 1 ? "1 cake" : `${items.length} cakes`}. Delivery or collection is chosen at checkout.
+          {items.length === 1 ? "1 item" : `${items.length} items`}. Delivery or collection is chosen at checkout.
         </p>
         <Button asChild size="lg" className="mt-6 w-full">
           <Link href="/checkout">Checkout</Link>

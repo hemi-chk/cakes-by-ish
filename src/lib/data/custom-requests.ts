@@ -1,10 +1,12 @@
 import type { CustomRequest } from "./types";
 
 // Mock custom requests until D1 lands: one per status, so every state of /custom/<token> can be seen at
-// /custom/demo-pending, /custom/demo-quoted, /custom/demo-accepted and /custom/demo-declined.
+// /custom/demo-pending, /custom/demo-quoted, /custom/demo-accepted and /custom/demo-declined, plus a
+// quoted cupcake request at /custom/demo-cupcakes.
 // Development only. Real tokens are long and random (CLAUDE.md "Security & privacy").
 
 const base = {
+  kind: "cake",
   customerName: "Sample Customer",
   customerEmail: "sample@example.com",
   customerPhone: "07700 900123",
@@ -33,6 +35,23 @@ const mockRequests: CustomRequest[] = [
   },
   { ...base, id: 43, accessToken: "demo-accepted", status: "accepted", quotedPrice: 9500, adminNote: null, quotedAt: "2027-01-02T18:40:00Z" },
   { ...base, id: 44, accessToken: "demo-declined", status: "declined", quotedPrice: 9500, adminNote: null, quotedAt: "2027-01-02T18:40:00Z" },
+  {
+    ...base,
+    id: 45,
+    accessToken: "demo-cupcakes",
+    kind: "cupcakes",
+    description: "Butterfly cupcakes to match the photo: peach and white swirls with gold butterflies on top.",
+    size: "24",
+    flavour: "Half vanilla, half chocolate",
+    filling: null,
+    theme: "Peach, white and gold",
+    allergyNotes: null,
+    imageKeys: ["/images/cupcakes-trio.jpg"],
+    status: "quoted",
+    quotedPrice: 7200,
+    adminNote: "24 cupcakes with handmade gold butterflies. Happy to do a few with the number 7 if you'd like!",
+    quotedAt: "2027-01-02T18:40:00Z",
+  },
 ];
 
 /** The request behind a private link, or null. Never look requests up by id on public pages. */

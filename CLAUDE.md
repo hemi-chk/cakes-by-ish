@@ -65,7 +65,7 @@ Customers never create an account or sign in.
 - Cupcakes section: order cupcakes on their own (same cupcake types and prices).
 - Cart → Checkout (guest form, see "Guest ordering"). Creates an order in `pending_payment` and shows its private order page.
 - Payment: no online payment. Customer pays a deposit by bank transfer (bank details shown from settings) and uploads the slip (PDF or image).
-- Custom cake request: upload reference photo(s) + size/servings, flavour, filling, theme/colours, date needed, allergy notes, description.
+- Custom request, for a cake or for cupcakes: choose cake or cupcakes, upload reference photo(s) + size/servings (cake) or number of cupcakes, flavour, filling, theme/colours, date needed, allergy notes, description. `/custom-cakes`, with `?type=cupcakes` (or the `/custom-cupcakes` shortcut) opening with cupcakes picked.
   - Admin quotes a price → customer gets an email with the request's private link → Accept & continue (becomes payable order), Chat on WhatsApp (wa.me link pre-filled with request reference), or Decline.
 - Order page (private link): status, bank details, slip upload. Replaces "My Orders".
 
@@ -114,7 +114,7 @@ Money is stored as whole pence (integer): 4500 = £45.
 - order_items: id, order_id, cake_id (nullable), quantity, unit_price, cake_message
 - order_item_cupcakes: id, order_item_id, cupcake_type_id, quantity, unit_price
 - payment_slips: id, order_id, r2_key, content_type, uploaded_at
-- custom_requests: id, access_token (unique), customer_name, customer_email, customer_phone, description, size, flavour, filling, theme, date_needed, allergy_notes, status, quoted_price, admin_note, quoted_at, created_at
+- custom_requests: id, access_token (unique), kind (cake/cupcakes), customer_name, customer_email, customer_phone, description, size (cake: size/servings; cupcakes: how many), flavour, filling, theme, date_needed, allergy_notes, status, quoted_price, admin_note, quoted_at, created_at
 - custom_request_images: id, custom_request_id, r2_key
 - announcements: id, message, link, starts_at, ends_at, active
 - reviews: id, customer_name, rating (1–5), text, approved (false until the admin approves), created_at

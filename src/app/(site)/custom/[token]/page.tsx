@@ -10,7 +10,7 @@ import { customRequestReference } from "@/modules/custom-requests/format";
 // Private page behind an unguessable link: keep it out of search engines, and don't leak the link to
 // other sites through the Referer header.
 export const metadata: Metadata = {
-  title: "Your custom cake request",
+  title: "Your custom request",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
@@ -22,7 +22,9 @@ export default async function CustomRequestPage({ params }: PageProps<"/custom/[
   const orderToken = request.status === "accepted" ? await getOrderTokenForCustomRequest(request.id) : null;
 
   const details = [
-    { label: "Size or servings", value: request.size },
+    request.kind === "cupcakes"
+      ? { label: "Number of cupcakes", value: request.size }
+      : { label: "Size or servings", value: request.size },
     { label: "Flavour", value: request.flavour },
     { label: "Filling", value: request.filling },
     { label: "Theme or colours", value: request.theme },
@@ -36,7 +38,7 @@ export default async function CustomRequestPage({ params }: PageProps<"/custom/[
         <div className="mx-auto max-w-[760px] text-center">
           <p className="type-eyebrow text-rose-text">Request {customRequestReference(request.id)}</p>
           <h1 id="request-title" className="type-display-lg mt-4">
-            Your custom cake
+            {request.kind === "cupcakes" ? "Your custom cupcakes" : "Your custom cake"}
           </h1>
           <p className="type-body-lg mt-4 text-cocoa-body">
             Hi {request.customerName.split(" ")[0]}! This page is just for you. Bookmark it, or use the link in your

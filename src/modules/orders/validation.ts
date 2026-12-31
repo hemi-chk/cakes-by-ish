@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { business } from "@/config/business";
 import { londonDatePlus } from "@/lib/dates";
-import { cakeLineSchema } from "@/modules/cart/validation";
+import { cartLineSchema } from "@/modules/cart/validation";
 
 const { minNoticeDays } = business.orders;
 
@@ -49,7 +49,7 @@ export type CheckoutData = z.output<typeof checkoutSchema>;
  */
 export const placeOrderSchema = z.object({
   checkout: checkoutSchema,
-  items: z.array(cakeLineSchema).min(1, "Your cart is empty").max(20, "That's a lot of cakes! Please message us for big orders"),
+  items: z.array(cartLineSchema).min(1, "Your cart is empty").max(20, "That's a lot of cakes! Please message us for big orders"),
 });
 
 /** Checks a payment slip file; returns an error message, or null if it's fine. */

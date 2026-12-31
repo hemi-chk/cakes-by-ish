@@ -28,6 +28,8 @@ export const business = {
   customRequest: {
     // Unconfirmed: how many days' notice a custom cake needs (open item "minimum notice").
     minNoticeDays: 7,
+    // Unconfirmed: how many cupcakes a custom cupcake design can be for.
+    cupcakeCount: { min: 6, max: 200 },
     photos: {
       min: 1,
       max: 5,

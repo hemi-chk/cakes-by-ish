@@ -151,7 +151,7 @@ export function RequestStatusPanel({ request, orderToken: initialOrderToken }: P
         <DialogContent>
           <DialogTitle>Decline this quote?</DialogTitle>
           <DialogDescription className="type-body text-cocoa-body">
-            Ishani won&apos;t make this cake. If it&apos;s just the price or a detail, it might be worth a quick chat on
+            Ishani won&apos;t go ahead with this order. If it&apos;s just the price or a detail, it might be worth a quick chat on
             WhatsApp first.
           </DialogDescription>
           <div className="mt-7 flex flex-col gap-3 sm:flex-row-reverse">

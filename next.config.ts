@@ -11,9 +11,11 @@ const nextConfig: NextConfig = {
   // Pages that aren't built yet show a "Coming soon" page. Remove each line once its page exists.
   // Temporary (307) so browsers don't remember them.
   async redirects() {
-    return ["/cupcakes", "/privacy"].map(
-      (source) => ({ source, destination: "/coming-soon", permanent: false }),
-    );
+    return [
+      ...["/privacy"].map((source) => ({ source, destination: "/coming-soon", permanent: false })),
+      // Short, shareable link to the custom request form with Cupcakes picked.
+      { source: "/custom-cupcakes", destination: "/custom-cakes?type=cupcakes", permanent: false },
+    ];
   },
   turbopack: {
     rules: {

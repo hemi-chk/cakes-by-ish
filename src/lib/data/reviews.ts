@@ -10,6 +10,7 @@ const mockReviews: Review[] = [
   { id: 4, customerName: "Sample Customer D", rating: 5, text: "Sent a photo of a cake I liked and got a price the same day. The finished cake was perfect.", approved: true, createdAt: "2026-10-12T09:15:00Z" },
   { id: 5, customerName: "Sample Customer E", rating: 5, text: "Best chocolate cake I've had in Milton Keynes. Will definitely be ordering again for Christmas.", approved: true, createdAt: "2026-09-21T12:00:00Z" },
   { id: 6, customerName: "Sample Customer F", rating: 5, text: "The gift box was such a sweet surprise for my mum. Thank you for making her day!", approved: true, createdAt: "2026-09-02T18:20:00Z" },
+  { id: 7, customerName: "Sample Customer G", rating: 5, text: "Waiting for approval: the cupcakes were gone in ten minutes at the school bake sale!", approved: false, createdAt: "2027-01-02T08:10:00Z" },
 ];
 
 function source(): Review[] {
@@ -30,4 +31,9 @@ export async function getReviewSummary(): Promise<{ average: number; count: numb
   if (approved.length === 0) return null;
   const average = approved.reduce((sum, r) => sum + r.rating, 0) / approved.length;
   return { average: Math.round(average * 10) / 10, count: approved.length };
+}
+
+/** Every review, approved or not, newest first. TODO(backend): admin only. */
+export async function getAllReviewsForAdmin(): Promise<Review[]> {
+  return [...source()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }

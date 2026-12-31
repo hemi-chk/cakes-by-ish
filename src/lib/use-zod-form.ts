@@ -31,7 +31,7 @@ export function useZodForm<S extends z.ZodType<Record<string, unknown>>>(schema:
       name,
       value: (values[name] ?? "") as string,
       error: errors[name],
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const next = { ...(values as Record<string, unknown>), [name]: e.target.value } as z.input<S>;
         setValues(next);
         if (submitted) check(next);

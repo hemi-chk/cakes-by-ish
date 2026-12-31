@@ -44,3 +44,9 @@ export async function getOrderByToken(token: string): Promise<Order | null> {
   if (process.env.NODE_ENV === "production") return null;
   return mockOrders.find((o) => o.accessToken === token) ?? null;
 }
+
+/** Every order, newest first. TODO(backend): admin only. */
+export async function getOrdersForAdmin(): Promise<Order[]> {
+  if (process.env.NODE_ENV === "production") return [];
+  return [...mockOrders].sort((a, b) => b.id - a.id);
+}

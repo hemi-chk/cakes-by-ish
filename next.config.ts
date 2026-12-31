@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // /coming-soon here the same way.
   async redirects() {
     return [
+      // Old admin sign-in address.
+      { source: "/sign-in", destination: "/admin/sign-in", permanent: false },
       // Short, shareable link to the custom request form with Cupcakes picked.
       { source: "/custom-cupcakes", destination: "/custom-cakes?type=cupcakes", permanent: false },
     ];

@@ -28,7 +28,7 @@ export function GoogleButton({ next }: { next: string }) {
     const { error } = await signIn.social({
       provider: "google",
       callbackURL: next,
-      errorCallbackURL: `/sign-in?error=google&next=${encodeURIComponent(next)}`,
+      errorCallbackURL: `/admin/sign-in?error=google&next=${encodeURIComponent(next)}`,
     });
     // On success the browser is already leaving for Google; only an error lands here
     if (error) setLoading(false);

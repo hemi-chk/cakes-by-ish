@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 
 /** Cupcake line icon in the same style as lucide-react (24px grid, round caps, currentColor). */
-export function CupcakeIcon({ className, strokeWidth = 1.7 }: { className?: string; strokeWidth?: number }) {
+export function CupcakeIcon({ className, strokeWidth = 1.7, ...props }: React.ComponentProps<"svg">) {
   return (
     <svg
       aria-hidden="true"
@@ -12,6 +12,7 @@ export function CupcakeIcon({ className, strokeWidth = 1.7 }: { className?: stri
       strokeLinecap="round"
       strokeLinejoin="round"
       className={cn("size-6", className)}
+      {...props}
     >
       {/* frosting swirl */}
       <path d="M5 12.5a2.5 2.5 0 0 1 .6-4.9A4 4 0 0 1 9.8 4.3a3.5 3.5 0 0 1 4.4 0 4 4 0 0 1 4.2 3.3 2.5 2.5 0 0 1 .6 4.9Z" />

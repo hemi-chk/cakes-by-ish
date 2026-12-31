@@ -65,3 +65,9 @@ export async function getOrderTokenForCustomRequest(customRequestId: number): Pr
   const request = mockRequests.find((r) => r.id === customRequestId);
   return request?.status === "accepted" ? "demo-order" : null;
 }
+
+/** Every custom request, newest first. TODO(backend): admin only. */
+export async function getCustomRequestsForAdmin(): Promise<CustomRequest[]> {
+  if (process.env.NODE_ENV === "production") return [];
+  return [...mockRequests].sort((a, b) => b.id - a.id);
+}

@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { ChevronDown, CircleAlert } from "lucide-react";
 import { useId } from "react";
 
 import { cn } from "@/lib/utils";
@@ -56,6 +56,38 @@ export function TextareaField({ label, helper, error, className, ...props }: Tex
         className={cn(controlClass, "min-h-[120px] resize-y px-3.5 py-3", error ? "border-danger" : "border-line-strong")}
         {...props}
       />
+      <FieldNotes ids={ids} helper={helper} error={error} />
+    </div>
+  );
+}
+
+type SelectFieldProps = Omit<React.ComponentProps<"select">, "id"> & {
+  label: string;
+  helper?: string;
+  error?: string;
+};
+
+/** Labelled native select: same look as Field, with the phone's own picker on mobile. */
+export function SelectField({ label, helper, error, className, children, ...props }: SelectFieldProps) {
+  const ids = useFieldIds(helper, error);
+
+  return (
+    <div className={className}>
+      <label htmlFor={ids.id} className="block text-sm font-medium text-cocoa">
+        {label}
+      </label>
+      <div className="relative">
+        <select
+          id={ids.id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={ids.describedBy}
+          className={cn(controlClass, "h-12 appearance-none pr-10 pl-3.5", error ? "border-danger" : "border-line-strong")}
+          {...props}
+        >
+          {children}
+        </select>
+        <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 mt-1 size-5 -translate-y-1/2 text-cocoa-soft" strokeWidth={1.8} />
+      </div>
       <FieldNotes ids={ids} helper={helper} error={error} />
     </div>
   );

@@ -20,6 +20,13 @@ export const business = {
     minNoticeDays: 3,
   },
 
+  // Cake photos the admin uploads (public). HEIC isn't accepted here because browsers can't show it.
+  cakePhotos: {
+    max: 6,
+    maxBytes: 10 * 1024 * 1024,
+    types: ["image/jpeg", "image/png", "image/webp"],
+  },
+
   paymentSlip: {
     maxBytes: 10 * 1024 * 1024, // 10 MB
     types: ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],

@@ -87,3 +87,17 @@ export async function getCakePaths(): Promise<{ type: string; cake: string }[]> 
 export async function getAvailableCupcakeTypes(): Promise<CupcakeType[]> {
   return cupcakeTypes.filter((c) => c.available);
 }
+
+// ── Admin ──────────────────────────────────────────────────────────────────────────────────────────
+// TODO(backend): admin-only reads. The admin pages must check role === "admin" on the server first.
+
+/** Every cake, including hidden ones, grouped by type order then name. For the admin Cakes list. */
+export async function getAllCakesForAdmin(): Promise<Cake[]> {
+  const order = new Map(cakeTypes.map((t) => [t.id, t.displayOrder]));
+  return [...cakes].sort((a, b) => (order.get(a.cakeTypeId) ?? 0) - (order.get(b.cakeTypeId) ?? 0) || a.name.localeCompare(b.name));
+}
+
+/** One cake by id, including hidden ones, or null. For the admin cake editor. */
+export async function getCakeByIdForAdmin(id: number): Promise<Cake | null> {
+  return cakes.find((c) => c.id === id) ?? null;
+}

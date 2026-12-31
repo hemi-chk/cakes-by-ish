@@ -79,3 +79,54 @@ export type CustomRequest = {
   createdAt: string; // ISO date-time
   imageKeys: string[]; // from custom_request_images (private R2 keys later)
 };
+
+// orders, order_items, order_item_cupcakes, payment_slips tables. Customers reach theirs through
+// /order/<accessToken>. Names and photos on items come from joining cakes / cupcake_types.
+export type OrderStatus = "pending_payment" | "slip_uploaded" | "confirmed" | "in_progress" | "ready" | "completed" | "cancelled";
+
+export type OrderItemCupcake = {
+  id: number;
+  orderItemId: number;
+  cupcakeTypeId: number;
+  quantity: number;
+  unitPrice: number; // pence, at time of order
+  name: string; // joined from cupcake_types
+};
+
+export type OrderItem = {
+  id: number;
+  orderId: number;
+  cakeId: number | null; // null for a custom cake
+  quantity: number;
+  unitPrice: number; // pence, at time of order
+  cakeMessage: string | null;
+  name: string; // joined from cakes, or "Custom cake" when cakeId is null
+  imageKey: string | null; // joined from cakes
+  cupcakes: OrderItemCupcake[];
+};
+
+export type Order = {
+  id: number;
+  accessToken: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  customRequestId: number | null;
+  total: number; // pence
+  depositAmount: number; // pence
+  status: OrderStatus;
+  dateNeeded: string; // YYYY-MM-DD
+  fulfilment: "collection" | "delivery";
+  address: string | null;
+  notes: string | null;
+  createdAt: string; // ISO date-time
+  items: OrderItem[];
+  slipUploadedAt: string | null; // latest payment_slips.uploaded_at
+};
+
+// settings table (key/value). Edited by the admin.
+export type Settings = {
+  whatsappNumber: string;
+  bankDetails: { accountName: string; sortCode: string; accountNumber: string; bank: string };
+  depositPercent: number;
+};

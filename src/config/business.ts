@@ -15,6 +15,16 @@ export const business = {
   // Unconfirmed: character limit for the message piped on a cake.
   cakeMessageMaxLength: 40,
 
+  orders: {
+    // Unconfirmed: how many days' notice a ready-made cake needs (open item "minimum notice").
+    minNoticeDays: 3,
+  },
+
+  paymentSlip: {
+    maxBytes: 10 * 1024 * 1024, // 10 MB
+    types: ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"],
+  },
+
   customRequest: {
     // Unconfirmed: how many days' notice a custom cake needs (open item "minimum notice").
     minNoticeDays: 7,

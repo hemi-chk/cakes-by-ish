@@ -7,9 +7,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError, TextareaField } from "@/components/ui/field";
 import { business } from "@/config/business";
+import { londonDatePlus } from "@/lib/dates";
 import { useZodForm } from "@/lib/use-zod-form";
 
-import { checkPhotos, customRequestRules, customRequestSchema, londonDatePlus } from "../validation";
+import { checkPhotos, customRequestRules, customRequestSchema } from "../validation";
 import { PhotoPicker, type PickedPhoto } from "./photo-picker";
 
 const { minNoticeDays } = business.customRequest;

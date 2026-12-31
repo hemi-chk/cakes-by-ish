@@ -7,6 +7,7 @@ import { SpecialEvents } from "@/components/home/special-events";
 import { ChristmasPopup } from "@/components/seasonal/christmas";
 import { HalloweenGhost, HalloweenPopup } from "@/components/seasonal/halloween";
 import { NewYearPopup } from "@/components/seasonal/new-year";
+import { ReviewsSection } from "@/modules/reviews/components/reviews-section";
 
 // Homepage — sections from DESIGN_SPEC.md §6.
 export default function HomePage() {
@@ -21,6 +22,7 @@ export default function HomePage() {
       <AnniversaryCakes />
       <SpecialEvents />
       <About />
+      <ReviewsSection />
       <OrderNow />
     </>
   );

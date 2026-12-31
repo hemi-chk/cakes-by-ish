@@ -31,3 +31,20 @@ export const mainNav = [
 export function whatsappUrl(message: string = site.whatsapp.message) {
   return `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * A customer's phone number as wa.me wants it (international, digits only): "07700 900123" →
+ * "447700900123". Assumes UK numbers when there's no country code.
+ */
+export function toWhatsappNumber(phone: string) {
+  const digits = phone.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return digits.slice(1);
+  if (digits.startsWith("00")) return digits.slice(2);
+  if (digits.startsWith("0")) return `44${digits.slice(1)}`;
+  return digits;
+}
+
+/** WhatsApp chat with a customer, pre-filled with a message. */
+export function whatsappCustomerUrl(phone: string, message: string) {
+  return `https://wa.me/${toWhatsappNumber(phone)}?text=${encodeURIComponent(message)}`;
+}

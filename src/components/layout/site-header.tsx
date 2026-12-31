@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag } from "lucide-react";
+import { Menu } from "lucide-react";
 
 import { Logo } from "@/components/brand/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { mainNav } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { CartButton } from "@/modules/cart/components/cart-button";
 
 /** Main navigation bar — DESIGN_SPEC.md §5.2. Shrinks from 84px to 64px once the page scrolls. */
 export function SiteHeader() {
@@ -59,24 +60,16 @@ export function SiteHeader() {
           </ul>
         </nav>
 
+        {/* Customers don't sign in (they order as guests), so the right side is just the cart and Order now */}
         <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            href="/sign-in"
-            className="inline-flex min-h-11 items-center rounded-[4px] px-3 py-2 text-sm text-cocoa transition-colors hover:text-rose-text"
-          >
-            Sign in
-          </Link>
+          <CartButton />
           <Button asChild size="nav">
             <Link href="/cakes">Order now</Link>
           </Button>
         </div>
 
         <div className="flex items-center gap-1 lg:hidden">
-          <Button asChild variant="ghost" size="icon" aria-label="Cart">
-            <Link href="/cart">
-              <ShoppingBag className="size-6!" />
-            </Link>
-          </Button>
+          <CartButton />
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Open menu">
@@ -107,13 +100,6 @@ export function SiteHeader() {
                       </li>
                     );
                   })}
-                  <li>
-                    <SheetClose asChild>
-                      <Link href="/sign-in" className="flex h-14 items-center text-base text-cocoa">
-                        Sign in
-                      </Link>
-                    </SheetClose>
-                  </li>
                 </ul>
               </nav>
               <SheetClose asChild>

@@ -1,3 +1,4 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -7,12 +8,15 @@ const nextConfig: NextConfig = {
   // public/images are already resized and compressed by `pnpm images`, so serve them as-is for now.
   // TODO before launch: switch to Cloudflare Images for AVIF/WebP and per-device sizes.
   images: { unoptimized: true },
-  // Pages that aren't built yet show a "Coming soon" page. Remove each line once its page exists.
-  // Temporary (307) so browsers don't remember them.
+  // Temporary (307) so browsers don't remember them. Pages that aren't built yet can point at
+  // /coming-soon here the same way.
   async redirects() {
-    return ["/cakes", "/cakes/:path*", "/cupcakes", "/custom-cakes", "/sign-in", "/cart", "/privacy"].map(
-      (source) => ({ source, destination: "/coming-soon", permanent: false }),
-    );
+    return [
+      // Old admin sign-in address.
+      { source: "/sign-in", destination: "/admin/sign-in", permanent: false },
+      // Short, shareable link to the custom request form with Cupcakes picked.
+      { source: "/custom-cupcakes", destination: "/custom-cakes?type=cupcakes", permanent: false },
+    ];
   },
   turbopack: {
     rules: {
@@ -25,3 +29,6 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Gives `next dev` the same Cloudflare bindings (local D1) and .dev.vars secrets as the deployed Worker.
+initOpenNextCloudflareForDev();
